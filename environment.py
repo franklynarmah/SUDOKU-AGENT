@@ -80,9 +80,10 @@ class SudokuEnvironment:
 
         if kind == "place":
             _, r, c, digit = action
-            if self._given[r][c] != 0 or self._grid[r][c] != 0:
+            if digit not in (1, 2, 3, 4):
                 self._invalid_attempts += 1
                 return False
+
             if not is_valid_placement(self._grid, r, c, digit):
                 self._invalid_attempts += 1
                 return False

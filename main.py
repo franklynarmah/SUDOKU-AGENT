@@ -73,16 +73,12 @@ def run_test_suite(puzzle_bank, table):
 
 
 def _unknown_puzzle():
-    """A puzzle not drawn from the puzzle bank's distribution — used to
-    demonstrate the edge case where the agent's state is not in the table."""
-    # A fresh, independently generated puzzle with a different given-count
-    # than the bank's puzzles, so its intermediate states are very unlikely
-    # to appear in the lookup table.
+    """A valid puzzle with a different number of givens."""
     return [
-        [1, 0, 0, 0],
-        [0, 0, 1, 0],
-        [0, 1, 0, 0],
-        [0, 0, 0, 1],
+        [1, 0, 0, 4],
+        [0, 4, 1, 0],
+        [0, 1, 4, 0],
+        [4, 0, 0, 1],
     ]
 
 
@@ -125,6 +121,77 @@ def main():
     run_simulation(_unknown_puzzle(), table, verbose=True)
 
     _larger_partial_observability_demo()
+    print("=== Edge case: completed valid puzzle ===")
+    completed_puzzle = [
+        [3, 4, 2, 1],
+        [2, 1, 3, 4],
+        [1, 3, 4, 2],
+        [4, 2, 1, 3]
+    ]
+    run_simulation(completed_puzzle, table, verbose=True)
+
+    print("=== Edge case: one empty cell ===")
+    one_empty_puzzle = [
+        [0, 4, 2, 1],
+        [2, 1, 3, 4],
+        [1, 3, 4, 2],
+        [4, 2, 1, 3]
+    ]
+    run_simulation(one_empty_puzzle, table, verbose=True)
+
+    print("=== Edge case: overwrite a fixed cell ===")
+    test_env = SudokuEnvironment(completed_puzzle)
+    result = test_env.apply_action(("place", 0, 0, 2))
+    print(f"Action accepted: {result}")
+    print(f"Invalid attempts: {test_env.performance_report()['invalid_attempts']}")
+    print()
+
+    print("=== Edge case: duplicate number in a row ===")
+    test_env = SudokuEnvironment([
+        [0, 4, 2, 1],
+        [2, 1, 3, 4],
+        [1, 3, 4, 2],
+        [4, 2, 1, 3]
+    ])
+    result = test_env.apply_action(("place", 0, 0, 4))
+    print(f"Action accepted: {result}")
+    print(f"Invalid attempts: {test_env.performance_report()['invalid_attempts']}")
+    print()
+
+    print("=== Edge case: duplicate number in a column ===")
+    test_env = SudokuEnvironment([
+        [0, 4, 2, 1],
+        [2, 1, 3, 4],
+        [1, 3, 4, 2],
+        [4, 2, 1, 3]
+    ])
+    result = test_env.apply_action(("place", 0, 0, 2))
+    print(f"Action accepted: {result}")
+    print(f"Invalid attempts: {test_env.performance_report()['invalid_attempts']}")
+    print()
+
+    print("=== Edge case: duplicate number in a 2x2 box ===")
+    test_env = SudokuEnvironment([
+        [0, 4, 2, 1],
+        [2, 1, 3, 4],
+        [1, 3, 4, 2],
+        [4, 2, 1, 3]
+    ])
+    result = test_env.apply_action(("place", 0, 0, 1))
+    print(f"Action accepted: {result}")
+    print(f"Invalid attempts: {test_env.performance_report()['invalid_attempts']}")
+    print()
+
+    print("=== Edge case: invalid digit (5) ===")
+    test_env = SudokuEnvironment([
+        [0, 4, 2, 1],
+        [2, 1, 3, 4],
+        [1, 3, 4, 2],
+        [4, 2, 1, 3]
+    ])
+    result = test_env.apply_action(("place", 0, 0, 5))
+    print(f"Action accepted: {result}")
+    print(f"Invalid attempts: {test_env.performance_report()['invalid_attempts']}")
 
 
 if __name__ == "__main__":
